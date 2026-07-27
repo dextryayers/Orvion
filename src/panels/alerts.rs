@@ -14,7 +14,7 @@ impl Default for AlertsPanel {
     fn default() -> Self {
         Self {
             filter_severity: None,
-            filter_status: None,
+            _filter_status: None,
             search_text: String::new(),
         }
     }

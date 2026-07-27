@@ -1,9 +1,12 @@
 pub mod alerts;
+pub mod decoder;
 pub mod history;
 pub mod inspector;
 pub mod projects;
+pub mod repeater;
 pub mod request;
 pub mod response;
 pub mod sitemap;
 pub mod statusbar;
 pub mod tasks;
+pub mod websocket;

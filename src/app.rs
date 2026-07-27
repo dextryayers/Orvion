@@ -8,9 +8,10 @@ use tokio::sync::mpsc;
 use crate::event_bus::EventBus;
 use crate::menus;
 use crate::panels::{
-    alerts::AlertsPanel, history::HistoryPanel, inspector::InspectorPanel,
-    projects::ProjectsPanel, request::RequestPanel, response::ResponsePanel,
-    sitemap::SiteMapPanel, statusbar::StatusBarPanel, tasks::TasksPanel,
+    alerts::AlertsPanel, decoder::DecoderPanel, history::HistoryPanel,
+    inspector::InspectorPanel, projects::ProjectsPanel, repeater::RepeaterPanel,
+    request::RequestPanel, response::ResponsePanel, sitemap::SiteMapPanel,
+    statusbar::StatusBarPanel, tasks::TasksPanel, websocket::WebSocketPanel,
 };
 use crate::scanner::active::{ActiveScanConfig, ActiveScanner};
 use crate::scanner::passive::PassiveScanner;
@@ -28,6 +29,9 @@ enum Tab {
     History,
     Tasks,
     Alerts,
+    Decoder,
+    Repeater,
+    WebSocket,
 }
 
 pub struct OrvionApp {
@@ -40,6 +44,9 @@ pub struct OrvionApp {
     history: HistoryPanel,
     tasks: TasksPanel,
     alerts: AlertsPanel,
+    decoder: DecoderPanel,
+    repeater: RepeaterPanel,
+    websocket: WebSocketPanel,
     statusbar: StatusBarPanel,
     storage: Arc<Storage>,
     alert_store: Arc<AlertStore>,
@@ -61,6 +68,9 @@ impl OrvionApp {
             Tab::History,
             Tab::Tasks,
             Tab::Alerts,
+            Tab::Decoder,
+            Tab::Repeater,
+            Tab::WebSocket,
         ]);
 
         let runtime = tokio::runtime::Runtime::new().expect("Failed to create tokio runtime");
@@ -118,6 +128,9 @@ impl OrvionApp {
             history: HistoryPanel::default(),
             tasks: TasksPanel::default(),
             alerts: AlertsPanel::default(),
+            decoder: DecoderPanel::default(),
+            repeater: RepeaterPanel::default(),
+            websocket: WebSocketPanel::default(),
             statusbar: StatusBarPanel::default(),
             storage,
             alert_store,
@@ -243,6 +256,9 @@ struct OrvionTabViewer<'a> {
     history: &'a mut HistoryPanel,
     tasks: &'a mut TasksPanel,
     alerts: &'a mut AlertsPanel,
+    decoder: &'a mut DecoderPanel,
+    repeater: &'a mut RepeaterPanel,
+    websocket: &'a mut WebSocketPanel,
     storage: &'a Arc<Storage>,
     alert_store: &'a Arc<AlertStore>,
 }
@@ -260,6 +276,9 @@ impl TabViewer for OrvionTabViewer<'_> {
             Tab::History => "HTTP History".into(),
             Tab::Tasks => "Active Tasks".into(),
             Tab::Alerts => "Alerts".into(),
+            Tab::Decoder => "Decoder".into(),
+            Tab::Repeater => "Repeater".into(),
+            Tab::WebSocket => "WebSocket".into(),
         }
     }
 
@@ -282,6 +301,9 @@ impl TabViewer for OrvionTabViewer<'_> {
             }
             Tab::Tasks => self.tasks.ui(ui),
             Tab::Alerts => self.alerts.ui(ui, self.alert_store),
+            Tab::Decoder => self.decoder.ui(ui),
+            Tab::Repeater => self.repeater.ui(ui),
+            Tab::WebSocket => self.websocket.ui(ui, self.storage),
         }
     }
 }
@@ -330,6 +352,9 @@ impl eframe::App for OrvionApp {
                 history: &mut self.history,
                 tasks: &mut self.tasks,
                 alerts: &mut self.alerts,
+                decoder: &mut self.decoder,
+                repeater: &mut self.repeater,
+                websocket: &mut self.websocket,
                 storage: &self.storage,
                 alert_store: &self.alert_store,
             };
